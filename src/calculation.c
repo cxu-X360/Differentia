@@ -10,11 +10,11 @@ static double _calc_node(Node_t* node)
     if (node->type == CONST) {$(printf("const = <%lg>\n", node->val.val)); return node->val.val;}
     if (node->type == VAR) 
     {
-        $(printf("var_num = <%d>, var_char = <%c>, var_val = <%lg>\n", 
-            node->val.var_num, VAR_NUM_TO_CHAR(node->val.var_num), var_table[node->val.var_num]);) 
-        return var_table[node->val.var_num];
+        Var_t* cur_var = node->val.var;
+        $(printf("var_num = <%d>, var_val = <%d>,  var_name = <%s>\n", 
+            cur_var->num, cur_var->val, cur_var->name)); 
+        return cur_var->val;
     }
-
     double first_arg = _calc_node(node->left);
     double second_arg = _calc_node(node->right);
     double sub_res = NAN;
@@ -69,13 +69,7 @@ Node_t* diff_node(Node_t* node)
     
     if (node->type == VAR)
     {
-        switch (node->val.var_num)
-        {
-            case VAR_CHAR_TO_NUM(MAIN_VAR):
-                return _NUM(1);
-            default:
-                return _NUM(0);
-        }
+        return _NUM(1);
     }
 
     if (node->type == OP)

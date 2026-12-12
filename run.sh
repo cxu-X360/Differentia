@@ -20,6 +20,7 @@ clear_log()
 	clear_dir logs/text_logs/
 	clear_dir logs/dot-files/
 	clear_dir logs/pictures/
+	find ./ -name "*ctoks*" -type f -exec rm -f {} \;
 	echo "logs deleted"
 }
 
@@ -36,8 +37,7 @@ echo "Create png starts"
 	PNG_FILE_NAME="logs/pictures/graph_pict"
 	num_files=0
 
-	for file in $(ls "$DIR" -tr); do
-		#file="$DIR$file"
+	for file in $(ls "$DIR" -tr); do	
 		if [ -f "$DIR$file" ]; then
 			((num_files++))
 			echo "Dot file: $DIR$file"

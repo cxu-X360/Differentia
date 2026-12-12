@@ -4,10 +4,6 @@
 #include <asm-generic/errno.h>
 #include <stdio.h>
 
-
-#define VAR_NUM_TO_CHAR(var_num) var_num + 65
-#define VAR_CHAR_TO_NUM(var_char) var_char - 65
-
 typedef enum
 {
     LEFT = -1,
@@ -41,10 +37,17 @@ typedef enum
 static char* op_table[] = {"+", "-", "*", "/", "^"};
 static const char* op_type_names[] = {"ADD", "SUB", "MUL", "DIV", "POW"};
 
+typedef struct
+{
+    char* name;
+    int val;
+    int num;
+} Var_t; 
+
 typedef union
 {
     double val;
-    int var_num;
+    Var_t* var;
     OP_TYPE op_type;
 } N_VAL;
 

@@ -49,24 +49,14 @@ static void _create_error_info(TrContext* ctx)
 			ctx->tree->error, ERROR_INFO(ctx->tree->error), ERROR_COLOR(ctx->tree->error));
 }
 
-static void _create_var_table(TrContext* ctx)
-{
-    for (char c = 'A'; c < 'z'; c++)
-    {
-        if (c >= '[' && c <= '`') continue;
+// static void _create_var_table(TrContext* ctx)
+// {
 
-        if (equal_dbl(var_table[VAR_CHAR_TO_NUM(c)], 0)) continue;
-        fprintf(ctx->file, "var_table_node_%d [rank=5, label  = \"{Var_name = %c | Var_num = %d | Var_val = %lg}\", fillcolor=%s]\n", 
-            c, c, VAR_CHAR_TO_NUM(c), var_table[VAR_CHAR_TO_NUM(c)], NIL_COLOR);
-    }
-}
+// }
 
 static void _create_node(TrContext* tr_ctx, NdContext* nd_ctx)
 {
-    if (!nd_ctx->node) 
-    {
-        return;
-    }
+    if (!nd_ctx->node) return;
 
     NdContext left_nd_ctx = {.node = nd_ctx->node->left, .num_node = (nd_ctx->num_node<<1)+1};
     NdContext right_nd_ctx = {.node = nd_ctx->node->right, .num_node = (nd_ctx->num_node<<1)+2};
@@ -104,7 +94,7 @@ void graph_script_geenrate(Tree_t* tree, const char* dump_filename)
     
     _create_node(&tr_ctx, &nd_ctx);
 
-    _create_var_table(&tr_ctx);
+    //_create_var_table(&tr_ctx);
 
     fprintf(tr_ctx.file, "}\n");
     free(buf);

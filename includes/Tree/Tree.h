@@ -8,6 +8,9 @@
 #include <assert.h>
 #include <ctype.h>
 #include "Node.h"
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/stat.h>
 
 #define HUYNA NULL
 #define RED "\033[31m"

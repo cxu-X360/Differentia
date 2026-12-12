@@ -17,7 +17,7 @@ void fprint_node_val(Node_t* node, FILE* stream)
             return;
 
         case VAR:
-            fprintf(stream, "%c", VAR_NUM_TO_CHAR(node->val.var_num));
+            fprintf(stream, "%s", node->val.var->name);
             return;
 
         case OP:

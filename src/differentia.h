@@ -4,15 +4,14 @@
 #define DEBUG
 #include "../includes/Tree/Tree.h"
 
-#define MAIN_VAR 'x'
 
-static double var_table[58] = {1};
+#define MAX_VAR_COUNT 1024
 
 //DSL
 Node_t* new_node(N_TYPE, N_VAL, Node_t* left, Node_t* right);
 
 Node_t* _NUM(double val);
-Node_t* _VAR(char var);
+Node_t* _VAR(Var_t* var);
 
 Node_t* _dLEFT(Node_t* node);
 Node_t* _dRIGHT(Node_t* node);
@@ -46,5 +45,7 @@ double  calculate_tree(Tree_t* tree);
 //Differention
 Tree_t* diff_tree(Tree_t* tree);
 Node_t* diff_node(Node_t* node);
+
+
 
 #endif

@@ -17,9 +17,9 @@ Node_t* _NUM(double val)
     return new_node(CONST, (N_VAL) {.val = val}, NULL, NULL);
 }
 
-Node_t* _VAR(char var)
+Node_t* _VAR(Var_t* var)
 {
-    return new_node(VAR, (N_VAL) {.var_num = VAR_CHAR_TO_NUM(var)}, NULL, NULL);
+    return new_node(VAR, (N_VAL) {.var = var}, NULL, NULL);
 }
 
 Node_t* _dLEFT(Node_t* node)
