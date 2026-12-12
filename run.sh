@@ -27,7 +27,7 @@ clear_log()
 clear
 clear_log
 tree_dir="includes/Tree"
-gcc -Wall -Wno-unused-variable -Wextra -Wshadow -Wconversion -lm "$1" $tree_dir/Tree_implement.c $tree_dir/debug_impliment.c $tree_dir/graph_manager.c $tree_dir/Tree_printer.c $tree_dir/Tree_reader.c src/calculation.c src/DSL.c src/operations.c -o main.out
+gcc -Wall -Wno-unused-variable -Wextra -Wshadow -Wconversion -lm "$1" $tree_dir/Tree_implement.c $tree_dir/debug_impliment.c $tree_dir/graph_manager.c $tree_dir/Tree_printer.c  src/calculation.c src/DSL.c src/operations.c src/syntax_parser.c -o main.out
 pause
 time ./main.out
 

@@ -6,6 +6,8 @@
 
 
 #define MAX_VAR_COUNT 1024
+#define ERROR(s) -fprintf(stderr, RED"%s\n" DEFUALT, s)
+
 
 //DSL
 Node_t* new_node(N_TYPE, N_VAL, Node_t* left, Node_t* right);
@@ -46,6 +48,29 @@ double  calculate_tree(Tree_t* tree);
 Tree_t* diff_tree(Tree_t* tree);
 Node_t* diff_node(Node_t* node);
 
+//Parser
+typedef struct
+{
+    char* filename;
+    Tree_t* tree;
+    Var_t** var_table;
+} PContext;
 
+typedef struct
+{
+    char* string;
+    uint ptr;
+    Var_t** var_table;
+    int var_count;
+} EContext;
+
+int read_programm(PContext* prs_ctx);
+Node_t* parse_gram(EContext* ctx);
+Node_t* parse_expression(EContext* ctx);
+Node_t* parse_term3(EContext* ctx);
+Node_t* parse_term2(EContext* ctx);
+Node_t* parse_term1(EContext* ctx);
+Node_t* parse_var(EContext* ctx);
+Node_t* parse_num(EContext* ctx);
 
 #endif

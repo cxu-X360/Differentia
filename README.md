@@ -1,4 +1,4 @@
-## Grammatic of my differentia
+# Grammatic of my differentia
 
 Will complete next time in lang
 
@@ -19,7 +19,7 @@ NUM   ::= [0-9]+
 VAR   ::= [A-Z_a-z]+
 ```
 
-The example of code for my diff programm
+# The example of code for my diff programm
 
 ```
 init
@@ -28,7 +28,18 @@ init
     z=2+9*8;
     w=z-1;
 end
-calc: (x+y)*(2-y)+3$
+(x+y)*(2-y)+3$
 ```
+# Example of output
+
+$
+x=1, y=1, z=74, w=73\\
+\frac{\partial f}{\partial x} = (2-y)\\
+\frac{\partial f}{\partial y} = (2-y)-(x+y)\\
+\frac{\partial f}{\partial z} = 0\\
+\frac{\partial f}{\partial x} = 0\\
+df = dx-dy
+$
+
 
 Enjoy it! :)
