@@ -23,6 +23,15 @@ void fprint_node_val(Node_t* node, FILE* stream)
         case OP:
             fprintf(stream, "%s(%s)", op_table[node->val.op_type], op_type_names[node->val.op_type]);
             return;
+        
+        case PROG:
+            fprintf(stream, "MAIN_PROG");
+            return;
+        
+        case INITS:
+            fprintf(stream, "INITS");
+            return;
+
     }
 }
 

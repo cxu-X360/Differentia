@@ -16,9 +16,11 @@ typedef enum
     CONST = 0,
     VAR,
     OP,
+    PROG,
+    INITS,
     NOT_TYPE,
 } N_TYPE;
-static const char* n_type_names[] = {"CONST", "VAR", "OP"};
+static const char* n_type_names[] = {"CONST", "VAR", "OP", "PROG", "INITS"};
 
 typedef enum
 {
@@ -30,12 +32,13 @@ typedef enum
     COS,
     SIN,
     LOG,
+    ASS,
     COUNT_OPS,
     NOT_OP,
 } OP_TYPE; 
 
-static char* op_table[] = {"+", "-", "*", "/", "^"};
-static const char* op_type_names[] = {"ADD", "SUB", "MUL", "DIV", "POW"};
+static char* op_table[] = {"+", "-", "*", "/", "^", [8] = "="};
+static const char* op_type_names[] = {"ADD", "SUB", "MUL", "DIV", "POW", [8] = "ASS"};
 
 typedef struct
 {

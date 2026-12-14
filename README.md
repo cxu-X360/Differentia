@@ -7,7 +7,7 @@ Will complete next time in lang
 
 G     ::= INIT FUNC
 
-INIT  ::= init ASS+ end
+INIT  ::= init ASS+ close
 ASS   ::= VAR=EXPR;
 FUNC  ::= EXPR$
 
@@ -27,7 +27,7 @@ init
     y=x;
     z=2+9*8;
     w=z-1;
-end
+close
 (x+y)*(2-y)+3$
 ```
 # Example of output

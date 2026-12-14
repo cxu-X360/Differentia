@@ -1,3 +1,4 @@
+#include <stdio.h>
 #define DEBUG
 #include "../includes/Tree/Tree.h"
 #include "differentia.h"
@@ -6,9 +7,14 @@
 #define _EOEX '$'
 #define _EOAS ';'
 #define NEXT_PTR do {printf("Cur char was <%c>\n", CUR_CHAR); ctx->ptr++; while (isspace(CUR_CHAR)) ctx->ptr++; printf("Cur char is <%c>\n", CUR_CHAR);} while(0);
-#define STX_ERR return (ERROR("Error while parsing"), NULL);
+#define STX_ERR(s) return (ERROR(s), syntax_error_dump(ctx), NULL);
 #define PZ -16457
 
+static void syntax_error_dump(EContext* ctx)
+{
+    fprintf(stderr, "whole string <%s>\n", ctx->string);
+    fprintf(stderr, "cur ptr = [%d], cur_char = <%c>\n", ctx->ptr, CUR_CHAR);
+}
 
 static size_t get_file_size(const char* filename)
 {
@@ -31,7 +37,7 @@ Node_t* parse_num(EContext* ctx)
         val = val * 10 + CUR_CHAR - '0';
         ctx->ptr++;
     }
-    if (old_ptr == ctx->ptr) STX_ERR;
+    if (old_ptr == ctx->ptr) STX_ERR("No number");
 
 
     END_FUNC
@@ -77,6 +83,13 @@ Node_t* parse_var(EContext* ctx)
     if (!cur_var) return NULL;
     
     END_FUNC
+
+    $(for (int i = 0; i < ctx->var_count; i++)
+    {
+        printf("%d) var_name=<%s>, var_val=%d, var_num=%d\n", 
+            i, ctx->var_table[i]->name, ctx->var_table[i]->val, ctx->var_table[i]->num);
+    })
+
     return _VAR(cur_var);
 }
 
@@ -89,7 +102,7 @@ Node_t* parse_term1(EContext* ctx)
         NEXT_PTR;
 
         Node_t* node = parse_expression(ctx);
-        if (CUR_CHAR != ')') STX_ERR;
+        if (CUR_CHAR != ')') STX_ERR("No close breaket");
 
         NEXT_PTR;
         return node;
@@ -102,7 +115,7 @@ Node_t* parse_term1(EContext* ctx)
     if ('0' <= CUR_CHAR && CUR_CHAR <= '9') 
         return parse_num(ctx);
 
-    STX_ERR;
+    STX_ERR("Wrong expression");
 }
 
 Node_t* parse_term2(EContext* ctx)
@@ -163,15 +176,70 @@ Node_t* parse_expression(EContext* ctx)
     return node;
 }
 
-Node_t* parse_gram(EContext* ctx)
+Node_t* parse_func(EContext* ctx)
 {
     START_FUNC
 
     Node_t* node = parse_expression(ctx);
-    if (CUR_CHAR != _EOEX) STX_ERR;
+    if (CUR_CHAR != _EOEX) STX_ERR("Wrong function");
 
     END_FUNC
     return node;
+}
+
+Node_t* parse_assignment(EContext* ctx)
+{
+    START_FUNC
+
+    Node_t* lval_node = parse_var(ctx);
+    if (CUR_CHAR != '=') STX_ERR("Wrong assignment (NO rvalue)");
+    NEXT_PTR;
+
+    Node_t* rval_node = parse_expression(ctx);
+    if (CUR_CHAR != ';') STX_ERR("Wrong assignment (No End of ass)");
+    NEXT_PTR;
+
+    Node_t* ass_node = new_node(OP, (N_VAL) {.op_type = ASS}, lval_node, rval_node);
+
+    END_FUNC
+    return ass_node;
+}
+
+Node_t* parse_inits(EContext* ctx)
+{
+    START_FUNC
+
+    int offset = 0;
+    int temp = 0;
+    if (sscanf(&ctx->string[ctx->ptr], "close%n%c", &offset, &temp) > 0) return NULL;
+
+    Node_t* ass_node = parse_assignment(ctx);
+    if (!ass_node) STX_ERR('Wrog vars initialisation');
+
+    Node_t* next_node = parse_inits(ctx);
+    
+    return new_node(INITS, (N_VAL) {.op_type = NOT_OP}, ass_node, next_node);    
+
+}
+
+Node_t* parse_grammar(EContext* ctx)
+{
+    START_FUNC
+
+    int offset = 0;
+    char temp = 0;
+    if (sscanf(&ctx->string[ctx->ptr], "init%n%c", &offset, &temp) <= 0) STX_ERR("No Start of init segment");
+    for (int i = 0; i < offset; i++) NEXT_PTR;
+
+    Node_t* inits_node = parse_inits(ctx);
+
+    if (sscanf(&ctx->string[ctx->ptr], "close%n%c", &offset, &temp) <= 0) STX_ERR("No Close of init segment");
+    for (int i = 0; i < offset; i++) NEXT_PTR;
+
+    Node_t* func_node = parse_expression(ctx);
+
+    END_FUNC
+    return new_node(PROG, (N_VAL) {.op_type = NOT_OP}, inits_node, func_node);
 }
 
 
@@ -195,7 +263,7 @@ int read_programm(PContext* prs_ctx)
     EContext expr_context = {.string = buffer, .ptr = 0, 
         .var_table = prs_ctx->var_table, .var_count = 0};
 
-    Node_t* root = parse_gram(&expr_context);
+    Node_t* root = parse_grammar(&expr_context);
     if (!root) return ERROR("Error while parsing");
     prs_ctx->tree = tree_create();
     prs_ctx->tree->root = root;

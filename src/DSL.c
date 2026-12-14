@@ -63,3 +63,13 @@ Node_t* _POW(Node_t* first, Node_t* second)
 {
     return new_node(OP, (N_VAL) {.op_type = POW}, first, second);
 }
+
+Node_t* _INITS(Node_t* first, Node_t* second)
+{
+    return new_node(INITS, (N_VAL) {.val = 0}, first, second);
+}
+
+Node_t* _ASS(Node_t* right, Node_t* left)
+{
+    return new_node(OP, (N_VAL) {.op_type = ASS},  left, right);
+}

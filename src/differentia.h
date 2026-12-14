@@ -65,12 +65,16 @@ typedef struct
 } EContext;
 
 int read_programm(PContext* prs_ctx);
-Node_t* parse_gram(EContext* ctx);
+Node_t* parse_grammar(EContext* ctx);
+Node_t* parse_inits(EContext* ctx);
+Node_t* parse_assignment(EContext* ctx);
+Node_t* parse_func(EContext* ctx);
 Node_t* parse_expression(EContext* ctx);
 Node_t* parse_term3(EContext* ctx);
 Node_t* parse_term2(EContext* ctx);
 Node_t* parse_term1(EContext* ctx);
 Node_t* parse_var(EContext* ctx);
 Node_t* parse_num(EContext* ctx);
+
 
 #endif
