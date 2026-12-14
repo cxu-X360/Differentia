@@ -45,8 +45,8 @@ static double (*op_funcs_table[])(double, double) =
 double  calculate_tree(Tree_t* tree);
 
 //Differention
-Tree_t* diff_tree(Tree_t* tree);
-Node_t* diff_node(Node_t* node);
+Tree_t* diff_tree(Tree_t* tree, Var_t* diff_var);
+Node_t* diff_node(Node_t* node, Var_t* diff_var);
 
 //Parser
 typedef struct

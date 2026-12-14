@@ -1,7 +1,5 @@
 init
     x = 1;
-    y = x;
-    z = y+2;
-    t = 44;
+    y = 2;
 close
-x+y^3*z-t$
+x + 1 - y$

@@ -24,12 +24,12 @@ Node_t* _VAR(Var_t* var)
 
 Node_t* _dLEFT(Node_t* node)
 {
-    return diff_node(node->left);
+    return diff_node(node->left, NULL);
 }
 
 Node_t* _dRIGHT(Node_t* node)
 {
-    return diff_node(node->right);
+    return diff_node(node->right, NULL);
 }
 
 Node_t* _COPY(Node_t* node)

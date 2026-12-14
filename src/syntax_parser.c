@@ -35,7 +35,7 @@ Node_t* parse_num(EContext* ctx)
     while (CUR_CHAR >= '0' && CUR_CHAR <= '9')
     {
         val = val * 10 + CUR_CHAR - '0';
-        ctx->ptr++;
+        NEXT_PTR
     }
     if (old_ptr == ctx->ptr) STX_ERR("No number");
 
@@ -211,11 +211,11 @@ Node_t* parse_inits(EContext* ctx)
     START_FUNC
 
     int offset = 0;
-    int temp = 0;
+    char temp = 0;
     if (sscanf(&ctx->string[ctx->ptr], "close%n%c", &offset, &temp) > 0) return NULL;
 
     Node_t* ass_node = parse_assignment(ctx);
-    if (!ass_node) STX_ERR('Wrog vars initialisation');
+    if (!ass_node) STX_ERR("Wrog vars initialisation");
 
     Node_t* next_node = parse_inits(ctx);
     

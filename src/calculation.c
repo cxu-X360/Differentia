@@ -11,8 +11,9 @@ static double _calc_node(Node_t* node)
     if (node->type == VAR) 
     {
         Var_t* cur_var = node->val.var;
-        $(printf("var_num = <%d>, var_val = <%d>,  var_name = <%s>\n", 
-            cur_var->num, cur_var->val, cur_var->name)); 
+        $( if (cur_var) printf("var_num = <%d>, var_val = <%d>,  var_name = <%s>\n", 
+            cur_var->num, cur_var->val, cur_var->name);
+           else printf("NO vars\n")); 
         return cur_var->val;
     }
     double first_arg = _calc_node(node->left);
@@ -61,7 +62,7 @@ double  calculate_tree(Tree_t* tree)
 }
 
 
-Node_t* diff_node(Node_t* node)
+Node_t* diff_node(Node_t* node, Var_t* dif_var)
 {   
     if (!node) return NULL;
 
@@ -102,9 +103,11 @@ Node_t* diff_node(Node_t* node)
                                         _NUM(2)
                                 )
                                 );
+            //case POW:
+                                
             
             default: 
-                fprintf(stderr, RED"CAN`t deff a func\n"DEFUALT);
+                fprintf(stderr, RED"CAN`t diff a func\n"DEFUALT);
                 return HUYNA;
         }
     }
@@ -113,13 +116,13 @@ Node_t* diff_node(Node_t* node)
     return HUYNA;
 }
 
-Tree_t* diff_tree(Tree_t* tree)
+Tree_t* diff_tree(Tree_t* tree, Var_t* dif_var)
 {
    START_FUNC
 
    Tree_t* diffed_tree = tree_create();
 
-   diffed_tree->root = diff_node(tree->root);
+   diffed_tree->root = diff_node(tree->root, dif_var);
 
    tree_verificator(diffed_tree);
 
