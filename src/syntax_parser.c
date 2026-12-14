@@ -118,18 +118,18 @@ Node_t* parse_term1(EContext* ctx)
     STX_ERR("Wrong expression");
 }
 
-Node_t* parse_term2(EContext* ctx)
+Node_t* parse_term3(EContext* ctx)
 {
     START_FUNC
 
-    Node_t* node = parse_term1(ctx);
+    Node_t* node = parse_term2(ctx);
     
     while (CUR_CHAR == '*' || CUR_CHAR == '/')
     {
         char op = CUR_CHAR;
         NEXT_PTR;
 
-        Node_t* other_node = parse_term1(ctx);
+        Node_t* other_node = parse_term2(ctx);
         if (op == '*') node = _MUL(node, other_node);
         else if (op == '/') node = _DIV(node, other_node);
     }
@@ -138,17 +138,17 @@ Node_t* parse_term2(EContext* ctx)
     return node;
 }
 
-Node_t* parse_term3(EContext* ctx)
+Node_t* parse_term2(EContext* ctx)
 {
     START_FUNC
 
-    Node_t* node = parse_term2(ctx);
+    Node_t* node = parse_term1(ctx);
     
     while (CUR_CHAR == '^')
     {
         NEXT_PTR;
 
-        Node_t* other_node = parse_term2(ctx);
+        Node_t* other_node = parse_term1(ctx);
         node = _POW(node, other_node);
     }
 
@@ -181,6 +181,7 @@ Node_t* parse_func(EContext* ctx)
     START_FUNC
 
     Node_t* node = parse_expression(ctx);
+    printf("FINAL CHAR = <%c>\n", CUR_CHAR);
     if (CUR_CHAR != _EOEX) STX_ERR("Wrong function");
 
     END_FUNC
@@ -236,7 +237,7 @@ Node_t* parse_grammar(EContext* ctx)
     if (sscanf(&ctx->string[ctx->ptr], "close%n%c", &offset, &temp) <= 0) STX_ERR("No Close of init segment");
     for (int i = 0; i < offset; i++) NEXT_PTR;
 
-    Node_t* func_node = parse_expression(ctx);
+    Node_t* func_node = parse_func(ctx);
 
     END_FUNC
     return new_node(PROG, (N_VAL) {.op_type = NOT_OP}, inits_node, func_node);

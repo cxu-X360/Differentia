@@ -15,7 +15,7 @@ int main()
     
     graph_script_geenrate(main_tree, "main_tree");
 
-    printf("result = <%lg>\n", calculate_tree(main_tree));
+    //printf("result = <%lg>\n", calculate_tree(main_tree));
 
     //Tree_t* diffed_tree = diff_tree(main_tree);
     //tree_dump(diffed_tree, "diff_tree");
