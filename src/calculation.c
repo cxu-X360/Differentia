@@ -1,4 +1,3 @@
-#include <asm-generic/errno.h>
 #define DEBUG
 #include "differentia.h"
 
@@ -108,70 +107,69 @@ int  calculate_tree(DContext* ctx)
 }
 
 
-Node_t* diff_node(Node_t* node, Var_t* dif_var)
-{   
+int find_vars(Node_t* node)
+{
+    if (!node) return 0;
+    if (node->type == CONST) return 0;
+    if (node->type == VAR) return 1;
+
+    return find_vars(node->right) || find_vars(node->left);
+}
+
+Node_t* traverse_calculated(Node_t* node)
+{
     if (!node) return NULL;
 
-    if (node->type == CONST) return _NUM(0);
-    
-    if (node->type == VAR)
+    if (node->type == CONST) return node;
+    if (node->type == VAR) return node;
+    if (node->type == OP)
     {
-        return _NUM(1);
+        if (!find_vars(node)) return _NUM(calc_node(node, NULL));
+        node->left = traverse_calculated(node->left);
+        node->right = traverse_calculated(node->right);
+        return node;
     }
 
+    return NULL;
+}
+
+Node_t* delete_id(Node_t* node)
+{
+    if (!node) return NULL;
+    if (node->type == CONST) return node;
+    if (node->type == VAR) return node;
     if (node->type == OP)
     {
         switch (node->val.op_type)
         {
-            case ADD: return _ADD(_dLEFT(node), _dRIGHT(node));
-            case SUB: return _SUB(_dLEFT(node), _dRIGHT(node));
-            
-            case MUL: return _ADD(
-                            _MUL(
-                                        _dLEFT(node), 
-                                       _COPY(node->right)), 
-                           _MUL(_dRIGHT(node), 
-                                      _COPY(node->left)));
-
-            case DIV: return _DIV(
-                                _SUB(
-                                        _MUL(
-                                                _dLEFT(node),
-                                                _COPY(node->right)
-                                        ),
-                                        _MUL(
-                                                _COPY(node->left),
-                                                _dRIGHT(node)
-                                        )
-                                    ),
-                                _POW(
-                                        _COPY(node->right),
-                                        _NUM(2)
-                                )
-                                );
-            //case POW:
-                                
-            
-            default: 
-                fprintf(stderr, RED"CAN`t diff a func\n"DEFUALT);
-                return HUYNA;
+            case ADD:
+                if (node->left->type == CONST && node->left->val.val == 0) return delete_id(node->right);
+                if (node->right->type == CONST && node->right->val.val == 0) return delete_id(node->left);
+                break;
+            case SUB:
+                if (node->right->type == CONST && node->right->val.val == 0) return delete_id(node->left);
+                break;
+            case MUL:
+                if (node->left->type == CONST && node->left->val.val == 1) return delete_id(node->right);
+                if (node->right->type == CONST && node->right->val.val == 1) return delete_id(node->left);
+                break;
         }
+        node->left = delete_id(node->left);
+        node->right = delete_id(node->right);
+        return node;
     }
 
-    fprintf(stderr, RED"Wrong type\n"DEFUALT);
-    return HUYNA;
+    return NULL;
 }
 
-Tree_t* diff_tree(Tree_t* tree, Var_t* dif_var)
+
+int simplify(Tree_t* tree)
 {
-   START_FUNC
+    tree->root = traverse_calculated(tree->root);
+    tree_dump(tree, "diff_tree_after_calc");
 
-   Tree_t* diffed_tree = tree_create();
-
-   diffed_tree->root = diff_node(tree->root, dif_var);
-
-   tree_verificator(diffed_tree);
-
-    END_FUNC
-   return diffed_tree;
+    tree->root = delete_id(tree->root);
+    tree_dump(tree, "diff_tree_after_del_ids");
+    return 0;
 }
+

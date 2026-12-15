@@ -1,30 +1,29 @@
-cur_tree[0x55bfbfd88cc0] error = <-5>
-root[0x55bfbfd88c90].val = <MAIN_PROG>
-|        ----second | num=2 | val=-167904
-|    -----(SUB)
-|        ----first | num=0 | val=1
-----MAIN_PROG
-|        ----INITS
-|                ----3
-|            ----=(ASS)
-|                ----sec | num=1 | val=3
-|    ----INITS
+cur_tree[0x55978e453cf0] root[0x55978e453ef0].val = <-(SUB)>
+|        ----0
+|    ----+(ADD)
+|        ----0
+-----(SUB)
+|            ----x | num=0 | val=1
+|        ----*(MUL)
 |            ----1
-|        ----=(ASS)
-|            ----first | num=0 | val=1
+|    ----+(ADD)
+|            ----x | num=0 | val=1
+|        ----*(MUL)
+|            ----1
 
-cur_tree[0x55bfbfd88cc0] error = <-5>
-root[0x55bfbfd88c90].val = <MAIN_PROG>
-|        ----second | num=2 | val=-167904
-|    -----(SUB)
-|        ----first | num=0 | val=1
-----MAIN_PROG
-|        ----INITS
-|                ----3
-|            ----=(ASS)
-|                ----sec | num=1 | val=3
-|    ----INITS
+cur_tree[0x55978e453cf0] root[0x55978e453ef0].val = <-(SUB)>
+|    ----0
+-----(SUB)
+|            ----x | num=0 | val=1
+|        ----*(MUL)
 |            ----1
-|        ----=(ASS)
-|            ----first | num=0 | val=1
+|    ----+(ADD)
+|            ----x | num=0 | val=1
+|        ----*(MUL)
+|            ----1
+
+cur_tree[0x55978e453cf0] root[0x55978e453ec0].val = <+(ADD)>
+|    ----x | num=0 | val=1
+----+(ADD)
+|    ----x | num=0 | val=1
 

@@ -1,5 +1,4 @@
 init
-    first = 1;
-    sec = 3;
+    x = 1;
 close
-first - second$
+x*x - (2 + 1)$

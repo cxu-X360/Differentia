@@ -1,7 +1,6 @@
 #include "differentia.h"
 
 
-
 Node_t* new_node(N_TYPE node_type, N_VAL node_val, Node_t* left, Node_t* right)
 {
     Node_t* node = _node_create();
@@ -12,6 +11,15 @@ Node_t* new_node(N_TYPE node_type, N_VAL node_val, Node_t* left, Node_t* right)
     return node;
 }
 
+Node_t* _dLEFT(Node_t* node, Var_t* var)
+{
+    return diff_node(node->left, var);
+}
+Node_t* _dRIGHT(Node_t* node, Var_t* var)
+{
+    return diff_node(node->right, var);
+}
+
 Node_t* _NUM(int val)
 {
     return new_node(CONST, (N_VAL) {.val = val}, NULL, NULL);
@@ -20,16 +28,6 @@ Node_t* _NUM(int val)
 Node_t* _VAR(Var_t* var)
 {
     return new_node(VAR, (N_VAL) {.var = var}, NULL, NULL);
-}
-
-Node_t* _dLEFT(Node_t* node)
-{
-    return diff_node(node->left, NULL);
-}
-
-Node_t* _dRIGHT(Node_t* node)
-{
-    return diff_node(node->right, NULL);
 }
 
 Node_t* _COPY(Node_t* node)

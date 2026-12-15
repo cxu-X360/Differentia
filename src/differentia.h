@@ -16,6 +16,7 @@ typedef struct
     Var_t** var_table;
 } DContext; //Differentia  Context
 
+
 typedef struct
 {
     char*   string;
@@ -33,8 +34,8 @@ Node_t* new_node (N_TYPE, N_VAL, Node_t* left, Node_t* right);
 Node_t* _NUM     (int val);
 Node_t* _VAR     (Var_t* var);
 
-Node_t* _dLEFT   (Node_t* node);
-Node_t* _dRIGHT  (Node_t* node);
+Node_t* _dLEFT   (Node_t* node, Var_t* var);
+Node_t* _dRIGHT  (Node_t* node, Var_t* var);
 
 Node_t* _COPY    (Node_t* node);
 
@@ -63,6 +64,7 @@ int eval_node     (Node_t* node, DContext* );
 //Calculation
 int calculate_tree (DContext* ctx);
 int calc_node      (Node_t* node, DContext* ctx);
+int simplify       (Tree_t* tree);
 
 //Differention
 Tree_t* diff_tree (Tree_t* tree, Var_t* diff_var);
