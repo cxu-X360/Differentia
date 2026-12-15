@@ -6,75 +6,80 @@
 
 
 #define MAX_VAR_COUNT 1024
-#define ERROR(s) -fprintf(stderr, RED"%s\n" DEFUALT, s)
+#define ERROR(s) fprintf(stderr, RED"%s\n" DEFUALT, s)
 
+
+typedef struct
+{
+    char*   filename;
+    Tree_t* tree;
+    Var_t** var_table;
+} DContext; //Differentia  Context
+
+typedef struct
+{
+    char*   string;
+    uint    ptr;
+    Var_t** var_table;
+    int     var_count;
+} EContext; //Expression Context
+
+//Debug
+void differentia_tree_dump(DContext* ctx, const char*);
 
 //DSL
-Node_t* new_node(N_TYPE, N_VAL, Node_t* left, Node_t* right);
+Node_t* new_node (N_TYPE, N_VAL, Node_t* left, Node_t* right);
 
-Node_t* _NUM(double val);
-Node_t* _VAR(Var_t* var);
+Node_t* _NUM     (int val);
+Node_t* _VAR     (Var_t* var);
 
-Node_t* _dLEFT(Node_t* node);
-Node_t* _dRIGHT(Node_t* node);
+Node_t* _dLEFT   (Node_t* node);
+Node_t* _dRIGHT  (Node_t* node);
 
-Node_t* _COPY(Node_t* node);
+Node_t* _COPY    (Node_t* node);
 
-Node_t* _ADD(Node_t* first, Node_t* second);
-Node_t* _SUB(Node_t* first, Node_t* second);
-Node_t* _MUL(Node_t* first, Node_t* second);
-Node_t* _DIV(Node_t* first, Node_t* second);
-Node_t* _POW(Node_t* first, Node_t* second);
-
+Node_t* _ADD     (Node_t* first, Node_t* second);
+Node_t* _SUB     (Node_t* first, Node_t* second);
+Node_t* _MUL     (Node_t* first, Node_t* second);
+Node_t* _DIV     (Node_t* first, Node_t* second);
+Node_t* _POW     (Node_t* first, Node_t* second);
 
 //Operations
-double get_val(char var);
+int add   (int a, int b);
+int sub   (int a, int b);
+int mul   (int a, int b);
+int divid (int a, int b);
+int power (int a, int b);
 
-double add(double a, double b);
-double sub(double a, double b);
-double mul(double a, double b);
-double divid(double a, double b);
-double power(double a, double b);
-
-static double (*op_funcs_table[])(double, double) = 
+static int (*op_funcs_table[])(int, int) = 
 {
     add, sub, mul, divid, power
 };
 
+//Evaluetion
+int evaluate_tree (DContext* ctx);
+int eval_node     (Node_t* node, DContext* );
+
 //Calculation
-double  calculate_tree(Tree_t* tree);
+int calculate_tree (DContext* ctx);
+int calc_node      (Node_t* node, DContext* ctx);
 
 //Differention
-Tree_t* diff_tree(Tree_t* tree, Var_t* diff_var);
-Node_t* diff_node(Node_t* node, Var_t* diff_var);
+Tree_t* diff_tree (Tree_t* tree, Var_t* diff_var);
+Node_t* diff_node (Node_t* node, Var_t* diff_var);
 
 //Parser
-typedef struct
-{
-    char* filename;
-    Tree_t* tree;
-    Var_t** var_table;
-} PContext;
-
-typedef struct
-{
-    char* string;
-    uint ptr;
-    Var_t** var_table;
-    int var_count;
-} EContext;
-
-int read_programm(PContext* prs_ctx);
-Node_t* parse_grammar(EContext* ctx);
-Node_t* parse_inits(EContext* ctx);
-Node_t* parse_assignment(EContext* ctx);
-Node_t* parse_func(EContext* ctx);
-Node_t* parse_expression(EContext* ctx);
-Node_t* parse_term3(EContext* ctx);
-Node_t* parse_term2(EContext* ctx);
-Node_t* parse_term1(EContext* ctx);
-Node_t* parse_var(EContext* ctx);
-Node_t* parse_num(EContext* ctx);
+int     read_programm    (DContext* prs_ctx);
+Node_t* parse_grammar    (EContext* ctx);
+Node_t* parse_inits      (EContext* ctx);
+Node_t* parse_assignment (EContext* ctx);
+Node_t* parse_func       (EContext* ctx);
+Node_t* parse_expression (EContext* ctx);
+Node_t* parse_term3      (EContext* ctx);
+Node_t* parse_term2      (EContext* ctx);
+Node_t* parse_term1      (EContext* ctx);
+Node_t* parse_var        (EContext* ctx);
+Node_t* parse_num        (EContext* ctx);
 
 
 #endif

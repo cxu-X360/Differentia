@@ -15,7 +15,7 @@
 #define HUYNA NULL
 #define RED "\033[31m"
 #define DEFUALT "\033[0m"
-
+#define PZ -167904
 
 
 #ifdef DEBUG

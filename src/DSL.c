@@ -12,7 +12,7 @@ Node_t* new_node(N_TYPE node_type, N_VAL node_val, Node_t* left, Node_t* right)
     return node;
 }
 
-Node_t* _NUM(double val)
+Node_t* _NUM(int val)
 {
     return new_node(CONST, (N_VAL) {.val = val}, NULL, NULL);
 }

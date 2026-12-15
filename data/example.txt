@@ -1,5 +1,5 @@
 init
-    x = 1;
-    y = 2;
+    first = 1;
+    sec = 3;
 close
-x + 1 - y$
+first - second$

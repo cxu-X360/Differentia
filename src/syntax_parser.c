@@ -1,14 +1,13 @@
 #include <stdio.h>
-#define DEBUG
+//#define DEBUG
 #include "../includes/Tree/Tree.h"
 #include "differentia.h"
 
 #define CUR_CHAR ctx->string[ctx->ptr]
 #define _EOEX '$'
 #define _EOAS ';'
-#define NEXT_PTR do {printf("Cur char was <%c>\n", CUR_CHAR); ctx->ptr++; while (isspace(CUR_CHAR)) ctx->ptr++; printf("Cur char is <%c>\n", CUR_CHAR);} while(0);
+#define NEXT_PTR do {$(printf("Cur char was <%c>\n", CUR_CHAR);) ctx->ptr++; while (isspace(CUR_CHAR)) ctx->ptr++; $(printf("Cur char is <%c>\n", CUR_CHAR);)} while(0);
 #define STX_ERR(s) return (ERROR(s), syntax_error_dump(ctx), NULL);
-#define PZ -16457
 
 static void syntax_error_dump(EContext* ctx)
 {
@@ -41,7 +40,7 @@ Node_t* parse_num(EContext* ctx)
 
 
     END_FUNC
-    return _NUM((double) val);
+    return _NUM(val);
 }
 
 Var_t* add_to_table(char* var_name, EContext* ctx)
@@ -238,6 +237,7 @@ Node_t* parse_grammar(EContext* ctx)
     for (int i = 0; i < offset; i++) NEXT_PTR;
 
     Node_t* func_node = parse_func(ctx);
+    if (!func_node) STX_ERR("Wrong function");
 
     END_FUNC
     return new_node(PROG, (N_VAL) {.op_type = NOT_OP}, inits_node, func_node);
@@ -245,7 +245,7 @@ Node_t* parse_grammar(EContext* ctx)
 
 
 
-int read_programm(PContext* prs_ctx)
+int read_programm(DContext* prs_ctx)
 {
     START_FUNC
 

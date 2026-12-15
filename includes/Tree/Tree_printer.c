@@ -13,11 +13,12 @@ void fprint_node_val(Node_t* node, FILE* stream)
             return;
 
         case CONST:
-            fprintf(stream, "%lg", node->val.val);
+            fprintf(stream, "%d", node->val.val);
             return;
 
         case VAR:
-            fprintf(stream, "%s", node->val.var->name);
+            fprintf(stream, "%s | num=%d | val=%d", 
+                node->val.var->name, node->val.var->num, node->val.var->val);
             return;
 
         case OP:

@@ -1,60 +1,106 @@
+#include <asm-generic/errno.h>
 #define DEBUG
 #include "differentia.h"
 
-
-static double _calc_node(Node_t* node)
+int eval_node(Node_t* node, DContext* ctx)
 {
     START_FUNC
 
-    if (!node) return NAN;
-    if (node->type == CONST) {$(printf("const = <%lg>\n", node->val.val)); return node->val.val;}
+    if (!node) return 0;
+
+    if (node->type == PROG) return eval_node(node->left, ctx);
+    if (node->type == INITS) 
+        return eval_node(node->left, ctx) || eval_node(node->right, ctx);
+
+    if (node->type == CONST || node->type == VAR) return ERROR("Wrong inits segment - unexeptible data");
+    if (node->type == OP)
+    {
+        if (node->val.op_type != ASS) return ERROR("Wrong structure inits segment - unexeptible operation");
+        
+        Var_t* variable = node->left->val.var;  
+        ctx->var_table[variable->num]->val = calc_node(node->right, ctx);
+        return 0;
+    }
+
+    return ERROR("Wrong structure of inits segment - UNKNOWN data");
+}
+
+
+int evaluate_tree(DContext* ctx)
+{
+    START_FUNC
+
+    if (!ctx->tree) return ERROR("NULL PTR tree");
+
+    if (eval_node(ctx->tree->root, ctx)) 
+    {
+        return ERROR("Error while evaluate tree");
+    }
+
+    END_FUNC
+    return 0;
+}
+
+static int _get_varivale_val(Var_t* var, DContext* ctx)
+{
+    if (!var) return (ERROR("NULL ptr Variable"), PZ);
+    return ctx->var_table[var->num]->val;
+}
+
+int calc_node(Node_t* node, DContext* ctx)
+{
+    START_FUNC
+
+    if (!node) return PZ;
+    if (node->type == PROG) return calc_node(node->right, ctx);
+    if (node->type == INITS) return (ERROR("Wrong structure of func - unexeptable Assignment"), PZ);
+    if (node->type == CONST) {$(printf("const = <%d>\n", node->val.val)); return node->val.val;}
     if (node->type == VAR) 
     {
         Var_t* cur_var = node->val.var;
+        if (cur_var->val == PZ) return (ERROR("Unknown variable"), PZ);
         $( if (cur_var) printf("var_num = <%d>, var_val = <%d>,  var_name = <%s>\n", 
             cur_var->num, cur_var->val, cur_var->name);
            else printf("NO vars\n")); 
-        return cur_var->val;
+        return _get_varivale_val(cur_var, ctx);
     }
-    double first_arg = _calc_node(node->left);
-    double second_arg = _calc_node(node->right);
-    double sub_res = NAN;
-
-    if (isnan(first_arg) && isnan(second_arg))
+    if (node->type == OP)
     {
-        fprintf(stderr, RED"Both argument is nan, can`t calculate\n"DEFUALT);
-        return NAN;
+        if (node->val.op_type == ASS || node->val.op_type == NOT_OP)
+            return (ERROR("Wrong structure of func - unexeptable operation"), PZ);
+
+        
+        int first_arg = calc_node(node->left, ctx);
+        int second_arg = calc_node(node->right, ctx);
+        int sub_res = PZ;
+
+        if (first_arg == PZ || second_arg == PZ) 
+            return (ERROR("Both argument is nan, can`t calculate"), PZ);
+ 
+        $(printf("[first = %d] %s(%s)[%d] [second = %d] = <%d>\n", 
+            first_arg, op_table[node->val.op_type], op_type_names[node->val.op_type], node->val.op_type, second_arg, sub_res));
+
+        sub_res = op_funcs_table[node->val.op_type](first_arg, second_arg);
+
+        return sub_res;
     }
 
-    $(printf("[first = %lg] %s(%s)[%d] [second = %lg] = <%lg>\n", 
-        first_arg, op_table[node->val.op_type], op_type_names[node->val.op_type], node->val.op_type, second_arg, sub_res));
-
-    sub_res = op_funcs_table[node->val.op_type](first_arg, second_arg);
-
-
-    return sub_res;
+    return (ERROR("UNKNOWN data in func"), PZ);
 }
 
-double  calculate_tree(Tree_t* tree)
+int  calculate_tree(DContext* ctx)
 {
     START_FUNC
+    if (!ctx->tree) return ERROR("NULL TREE");
 
-    double result = NAN;
+    int result = calc_node(ctx->tree->root, ctx);
 
-    if (!tree)
-    {
-        fprintf(stderr, RED"NULL TREE\n"DEFUALT);
-        return NAN;
-    }
-
-    result = _calc_node(tree->root);
-
-    if (isnan(result)) 
+    if (result == PZ) 
     {
         fprintf(stderr, RED"NAN result of calc\n"DEFUALT);
-        tree->error = CALCULATION_ERROR;
-        tree_dump(tree, "calc_error");
-        return NAN;
+        ctx->tree->error = CALCULATION_ERROR;
+        differentia_tree_dump(ctx, "calc_error");
+        return PZ;
     }
 
     END_FUNC

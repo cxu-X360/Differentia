@@ -1,31 +1,41 @@
 #include "includes/Tree/Tree.h"
 #include "src/differentia.h"
 
-
-
 int main()
 {
     Tree_t* main_tree = NULL;
     Var_t** var_table = (Var_t**) calloc(MAX_VAR_COUNT, sizeof(Var_t*));
-    PContext* parser_context = (PContext*) calloc(1, sizeof(PContext));
-    *parser_context = (PContext) {.filename = "data/example.txt", .tree = main_tree, .var_table = var_table};
+    DContext* differentia_context = (DContext*) calloc(1, sizeof(DContext));
+    *differentia_context = (DContext) {.filename = "data/example.txt", .tree = main_tree, .var_table = var_table};
 
-    if (read_programm(parser_context))
+    if (read_programm(differentia_context))
     {
-        tree_dump(main_tree, "wrong programm");
-        return -1;
+        differentia_tree_dump(differentia_context, "wrong parse");
+        return ERROR("Parse error");
     }
-    main_tree = parser_context->tree;
     
-    graph_script_geenrate(main_tree, "main_tree");
+    graph_script_geenrate(differentia_context->tree, "main_tree");
 
-    printf("result = <%lg>\n", calculate_tree(main_tree));
+    if (evaluate_tree(differentia_context))
+    {
+        differentia_tree_dump(differentia_context, "wrong_evaluate");
+        return ERROR("Eval error");
+    }
+
+    int result = calculate_tree(differentia_context);
+    if (result == PZ)
+    {   
+        differentia_tree_dump(differentia_context, "wrong_calculate");
+        return ERROR("Calculating error");
+    } 
+
+    printf("------->>result = <%d><<---------", result);
 
     //Tree_t* diffed_tree = diff_tree(main_tree);
     //tree_dump(diffed_tree, "diff_tree");
 
     free(var_table);
-    free(parser_context);
+    free(differentia_context);
     free(main_tree);
     return 0;
 }

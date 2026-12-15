@@ -49,7 +49,7 @@ typedef struct
 
 typedef union
 {
-    double val;
+    int val;
     Var_t* var;
     OP_TYPE op_type;
 } N_VAL;

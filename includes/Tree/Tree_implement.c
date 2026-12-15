@@ -94,8 +94,8 @@ int _node_destroy(Node_t* node)
     _node_destroy(node->left);
     _node_destroy(node->right);
 
-    $(printf("node to destroy: [ptr = [%p], val = <%lg>, left = [%p], right = [%p]\n", 
-        node, (node) ? node->val.val : NAN, (node) ? node->left : HUYNA, (node) ? node->right : HUYNA); )
+    $(printf("node to destroy: [ptr = [%p], val = <%d>, left = [%p], right = [%p]\n", 
+        node, (node) ? node->val.val : PZ, (node) ? node->left : HUYNA, (node) ? node->right : HUYNA); )
     
     free(node);
 

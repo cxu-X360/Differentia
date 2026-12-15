@@ -56,14 +56,13 @@ void tree_dump(Tree_t* tree, const char* dump_filename)
             fprintf(log_file, "root[%p].val = <", tree->root);
             fprint_node_val(tree->root, log_file); 
             fprintf(log_file, ">\n");
-        }    
+        }   
+        fprint_tree(log_file, tree, CLASSIC);
+
+        graph_script_geenrate(tree, dump_filename); 
     }
-    fprint_tree(log_file, tree, CLASSIC);
 
-    int d_num = 0;
-    graph_script_geenrate(tree, dump_filename);
-
-    make_tex_file("logs/text_logs/ctoks.tex", tree);
+    //make_tex_file("logs/text_logs/ctoks.tex", tree);
 
     fclose(log_file);
     END_FUNC
