@@ -71,7 +71,8 @@ Tree_t* diff_tree(Tree_t* tree, Var_t* dif_var)
    diffed_tree->root = diff_node(tree->root, dif_var);
 
    tree_verificator(diffed_tree);
-
+   simplify(diffed_tree);
+   
    END_FUNC
    return diffed_tree;
 }

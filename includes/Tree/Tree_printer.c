@@ -1,5 +1,6 @@
 #include "Node.h"
 #include <asm-generic/errno-base.h>
+#include <stdio.h>
 #define DEBUG
 #include "Tree.h"
 
@@ -18,7 +19,7 @@ void fprint_node_val(Node_t* node, FILE* stream)
 
         case VAR:
             fprintf(stream, "%s | num=%d | val=%d", 
-                node->val.var->name, node->val.var->num, node->val.var->val);
+                    node->val.var->name, node->val.var->num, node->val.var->val);
             return;
 
         case OP:
@@ -148,3 +149,4 @@ void fprint_tree(FILE* stream, Tree_t* tree, TREE_IO_MODE mode)
     END_FUNC
     return;
 }
+

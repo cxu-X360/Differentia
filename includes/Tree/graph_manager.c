@@ -38,7 +38,7 @@ static void _create_head_info(TrContext* ctx)
     fprintf(ctx->file, 
 		"digraph Tree\n{\n"
 		"\tgraph [rankdir=TB, bgcolor=\"#FAE3FF\", pad=0.25, nodesep=0.25, ranksep=0.35];\n"
-		"\tnode [shape=record, fixedsize=false, style=\"rounded,filled\", width=0.6, fontname=\"monospace\", fontsize=10, fontcolor=white, color=white fillcolor="NODE_COLOR", penwidth=1.3, margin=\"0.13,0.06\"];\n"
+		"\tnode [shape=Mrecord, fixedsize=false, style=\"rounded,filled\", width=0.6, fontname=\"monospace\", fontsize=10, fontcolor=white, color=white fillcolor="NODE_COLOR", penwidth=1.3, margin=\"0.13,0.06\"];\n"
 		"\tedge [color=black, arrowsize=0.75, fontname=\"monospace\", fontsize=9, penwidth=1.3];\n"
 	);
 }

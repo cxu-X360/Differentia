@@ -86,7 +86,6 @@ int tree_init(Tree_t* tree, N_TYPE type, N_VAL val)
 
 int _node_destroy(Node_t* node)
 {
-    START_FUNC
     
 
     if (!node) {$(printf("node_destroy ended with HUYNA arg\n");) return 0;}
@@ -100,7 +99,7 @@ int _node_destroy(Node_t* node)
     free(node);
 
     return 0;
-    END_FUNC    
+    
 }
 
 void tree_destroy(Tree_t* tree)

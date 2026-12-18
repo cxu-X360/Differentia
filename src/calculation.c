@@ -116,7 +116,7 @@ int find_vars(Node_t* node)
     return find_vars(node->right) || find_vars(node->left);
 }
 
-Node_t* traverse_calculated(Node_t* node)
+Node_t* traverse_calculated(Node_t* node, int* is_changed)
 {
     if (!node) return NULL;
 
@@ -124,16 +124,20 @@ Node_t* traverse_calculated(Node_t* node)
     if (node->type == VAR) return node;
     if (node->type == OP)
     {
-        if (!find_vars(node)) return _NUM(calc_node(node, NULL));
-        node->left = traverse_calculated(node->left);
-        node->right = traverse_calculated(node->right);
+        if (!find_vars(node))
+        {
+            *is_changed = 1;
+            return  _NUM(calc_node(node, NULL));
+        }
+        node->left = traverse_calculated(node->left, is_changed);
+        node->right = traverse_calculated(node->right, is_changed);
         return node;
     }
 
     return NULL;
 }
 
-Node_t* delete_id(Node_t* node)
+Node_t* delete_identities(Node_t* node, int* is_changed)
 {
     if (!node) return NULL;
     if (node->type == CONST) return node;
@@ -143,19 +147,42 @@ Node_t* delete_id(Node_t* node)
         switch (node->val.op_type)
         {
             case ADD:
-                if (node->left->type == CONST && node->left->val.val == 0) return delete_id(node->right);
-                if (node->right->type == CONST && node->right->val.val == 0) return delete_id(node->left);
+                if (node->left->type == CONST && node->left->val.val == 0) {*is_changed = 1; return delete_identities(node->right, is_changed);}
+                if (node->right->type == CONST && node->right->val.val == 0) {*is_changed = 1; return delete_identities(node->left, is_changed);}
                 break;
+
             case SUB:
-                if (node->right->type == CONST && node->right->val.val == 0) return delete_id(node->left);
+                if (node->right->type == CONST && node->right->val.val == 0) {*is_changed = 1; return delete_identities(node->left, is_changed);}
                 break;
+
             case MUL:
-                if (node->left->type == CONST && node->left->val.val == 1) return delete_id(node->right);
-                if (node->right->type == CONST && node->right->val.val == 1) return delete_id(node->left);
+                if (node->left->type == CONST)
+                {
+                    if (node->left->val.val == 1) {*is_changed = 1; return delete_identities(node->right, is_changed);}
+                    if (node->left->val.val == 0) {*is_changed = 1; return _NUM(0);}
+                }
+                if (node->right->type == CONST)
+                {
+                    if (node->right->val.val == 1) {*is_changed = 1; return delete_identities(node->left, is_changed);}
+                    if (node->right->val.val == 0) {*is_changed = 1; return _NUM(0);}
+                }
                 break;
+
+            case DIV:
+                if (node->left->type == CONST && node->left->val.val == 0) {*is_changed = 1; return _NUM(0);}
+                if (node->right->type == CONST && node->right->val.val == 1) {*is_changed = 1; return delete_identities(node->left, is_changed);}
+                break;
+
+            case POW:
+                if (node->left->type == CONST && node->left->val.val == 0) {*is_changed = 1; return _NUM(0);}
+                if (node->left->type == CONST && node->left->val.val == 1) {*is_changed = 1; return _NUM(1);}
+                if (node->right->type == CONST && node->right->val.val == 1) {*is_changed = 1; return delete_identities(node->left, is_changed);}
+                break;
+            default: break;
+
         }
-        node->left = delete_id(node->left);
-        node->right = delete_id(node->right);
+        node->left = delete_identities(node->left, is_changed);
+        node->right = delete_identities(node->right, is_changed);
         return node;
     }
 
@@ -165,11 +192,15 @@ Node_t* delete_id(Node_t* node)
 
 int simplify(Tree_t* tree)
 {
-    tree->root = traverse_calculated(tree->root);
-    tree_dump(tree, "diff_tree_after_calc");
+    int is_changed = 1;
+    while (is_changed)
+    {
+        is_changed = 0;
 
-    tree->root = delete_id(tree->root);
-    tree_dump(tree, "diff_tree_after_del_ids");
+        tree->root = traverse_calculated(tree->root, &is_changed);
+        tree->root = delete_identities(tree->root, &is_changed);
+    }
+
     return 0;
 }
 

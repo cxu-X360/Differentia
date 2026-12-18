@@ -1,29 +1,39 @@
-cur_tree[0x55978e453cf0] root[0x55978e453ef0].val = <-(SUB)>
-|        ----0
-|    ----+(ADD)
-|        ----0
------(SUB)
-|            ----x | num=0 | val=1
-|        ----*(MUL)
+cur_tree[0x5613f0dcb160] root[0x5613f0dcb960].val = </(DIV)>
+|        ----2
+|    ----^(POW)
 |            ----1
-|    ----+(ADD)
-|            ----x | num=0 | val=1
-|        ----*(MUL)
-|            ----1
+|        -----(SUB)
+|            ----y | num=1 | val=12
+----/(DIV)
+|        ----1
+|    -----(SUB)
+|        ----y | num=1 | val=12
 
-cur_tree[0x55978e453cf0] root[0x55978e453ef0].val = <-(SUB)>
-|    ----0
------(SUB)
-|            ----x | num=0 | val=1
-|        ----*(MUL)
-|            ----1
-|    ----+(ADD)
-|            ----x | num=0 | val=1
-|        ----*(MUL)
-|            ----1
-
-cur_tree[0x55978e453cf0] root[0x55978e453ec0].val = <+(ADD)>
-|    ----x | num=0 | val=1
+cur_tree[0x5613f0dcb160] root[0x5613f0dcc3b0].val = <+(ADD)>
+|        ----z | num=2 | val=1
+|    ----*(MUL)
+|                ----y | num=1 | val=12
+|            ----*(MUL)
+|                ----3
+|        ----+(ADD)
+|                ----y | num=1 | val=12
+|            ----*(MUL)
+|                ----3
 ----+(ADD)
-|    ----x | num=0 | val=1
+|            ----2
+|        ----^(POW)
+|                ----1
+|            -----(SUB)
+|                ----y | num=1 | val=12
+|    ----/(DIV)
+|            ----x | num=0 | val=1
+|        -----(SUB)
+|            ----0
+
+cur_tree[0x5613f0dcb160] root[0x5613f0dcbe40].val = <*(MUL)>
+|    ----y | num=1 | val=12
+----*(MUL)
+|        ----y | num=1 | val=12
+|    ----*(MUL)
+|        ----3
 

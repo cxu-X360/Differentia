@@ -1,6 +1,6 @@
 #include "includes/Tree/Tree.h"
 #include "src/differentia.h"
-
+#include <stdio.h>
 
 void free_vartable(DContext* ctx)
 {
@@ -15,12 +15,19 @@ void free_vartable(DContext* ctx)
     free(ctx->var_table);
 }
 
+
 int main()
 {
     Var_t** var_table = (Var_t**) calloc(MAX_VAR_COUNT, sizeof(Var_t*));
+    int* diff_values_table = (int*) calloc(MAX_VAR_COUNT, sizeof(int));
     DContext* differentia_context = (DContext*) calloc(1, sizeof(DContext));
-    *differentia_context = (DContext) {.filename = "data/example.txt", .tree = NULL, .var_table = var_table};
 
+    if (!var_table) return ERROR("CAn`t alloc var_table");
+    if (!diff_values_table) return ERROR("Can`t alloc diff_values_table");
+    if (!differentia_context) return ERROR("Can`t alloc differentia");
+
+    *differentia_context = (DContext) {.filename = "data/example.txt", .tree = NULL, .var_table = var_table, .diff_val_table = diff_values_table};
+    
     if (read_programm(differentia_context))
     {
         differentia_tree_dump(differentia_context, "wrong parse");
@@ -44,14 +51,10 @@ int main()
     } 
 
     printf("------->>result = <%d><<---------", result);
-
-    Tree_t* diffed_tree = diff_tree(differentia_context->tree, var_table[0]);
-    tree_dump(diffed_tree, "diff_tree");
-
-    simplify(diffed_tree);
+   
+    make_latex_file(differentia_context);
 
     tree_destroy(differentia_context->tree);
-    tree_destroy(diffed_tree);
     free(var_table);
     free(differentia_context);
     return 0;

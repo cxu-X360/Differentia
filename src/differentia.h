@@ -14,6 +14,7 @@ typedef struct
     char*   filename;
     Tree_t* tree;
     Var_t** var_table;
+    int* diff_val_table;
 } DContext; //Differentia  Context
 
 
@@ -25,8 +26,15 @@ typedef struct
     int     var_count;
 } EContext; //Expression Context
 
+//Make LaTeX
+
+void make_latex_file (DContext* ctx);
+void fprint_tex_tree (FILE* stream, Tree_t* tree);
+
 //Debug
-void differentia_tree_dump(DContext* ctx, const char*);
+void differentia_tree_dump (DContext* ctx, const char*);
+void print_var_table       (Var_t** var_table);
+
 
 //DSL
 Node_t* new_node (N_TYPE, N_VAL, Node_t* left, Node_t* right);
